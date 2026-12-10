@@ -24,6 +24,7 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cover_note?: string | null
           created_at?: string
@@ -64,6 +65,7 @@ export type Database = {
           subject: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           centre: string
           created_at?: string
@@ -104,6 +106,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           after_at?: string | null
           after_path?: string | null
@@ -147,6 +150,7 @@ export type Database = {
           reporter_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           centre: string
@@ -179,6 +183,7 @@ export type Database = {
           milestone: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           achieved?: boolean
           centre: string
@@ -213,6 +218,7 @@ export type Database = {
           user_id: string
           visited_at: string
         }
+        ComputedFields: never
         Insert: {
           centre: string
           department: string
@@ -253,6 +259,7 @@ export type Database = {
           summary: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           audio_path: string
           centre: string
@@ -289,6 +296,7 @@ export type Database = {
           score: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           certificate_number: string
           id?: string
@@ -328,6 +336,7 @@ export type Database = {
           last_read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           joined_at?: string
@@ -360,6 +369,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           created_at?: string
@@ -403,6 +413,7 @@ export type Database = {
           last_message_at: string
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           area_key?: string | null
           avatar_url?: string | null
@@ -446,6 +457,7 @@ export type Database = {
           record_count: number | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           company_name: string
           contact_email: string
@@ -482,6 +494,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -520,6 +533,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           beneficiaries?: number
           category?: string
@@ -573,6 +587,7 @@ export type Database = {
           reference: string | null
           status: Database["public"]["Enums"]["donation_status"]
         }
+        ComputedFields: never
         Insert: {
           amount: number
           campaign_id?: string | null
@@ -625,6 +640,7 @@ export type Database = {
           id: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           company_registration?: string | null
           contact_name?: string | null
@@ -664,6 +680,7 @@ export type Database = {
           subject: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           centre?: string
           created_at?: string
@@ -697,6 +714,7 @@ export type Database = {
           status: Database["public"]["Enums"]["enrollment_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           id?: string
@@ -736,6 +754,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accuracy: number
           latitude: number
@@ -776,6 +795,7 @@ export type Database = {
           stream_url: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           closed_at?: string | null
           code?: string
@@ -828,6 +848,7 @@ export type Database = {
           salary_min: number | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           city?: string | null
@@ -888,6 +909,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number | null
           conversation_id: string
@@ -929,6 +951,7 @@ export type Database = {
           read_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           delivered_at?: string
@@ -979,6 +1002,7 @@ export type Database = {
           reply_to: string | null
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           conversation_id: string
@@ -1058,6 +1082,7 @@ export type Database = {
           suburb: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           availability?: string | null
           avatar_url?: string | null
@@ -1125,6 +1150,7 @@ export type Database = {
           reel_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1156,6 +1182,7 @@ export type Database = {
           stars: number
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area?: string
           comment?: string | null
@@ -1189,6 +1216,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           background?: string | null
           body?: string | null
@@ -1238,6 +1266,7 @@ export type Database = {
           user_id: string
           views: number
         }
+        ComputedFields: never
         Insert: {
           area?: string | null
           caption?: string | null
@@ -1296,6 +1325,7 @@ export type Database = {
           tags: string[]
           title: string
         }
+        ComputedFields: never
         Insert: {
           accrediting_body?: string | null
           category?: string
@@ -1349,6 +1379,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_mime?: string | null
@@ -1382,6 +1413,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1407,11 +1439,14 @@ export type Database = {
         Args: { _city: string; _suburb: string }
         Returns: string
       }
-      auto_allocate_area: { Args: never; Returns: string }
-      campaign_public_stats: { Args: never; Returns: Json }
-      can_view_control_room: { Args: never; Returns: boolean }
+      auto_allocate_area: { Args: Record<PropertyKey, never>; Returns: string }
+      campaign_public_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      can_view_control_room: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       certificate_directory: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           city: string
@@ -1423,7 +1458,7 @@ export type Database = {
         }[]
       }
       control_room_members: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           city: string
           full_name: string
@@ -1433,10 +1468,13 @@ export type Database = {
           suburb: string
         }[]
       }
-      control_room_stats: { Args: never; Returns: Json }
-      control_room_stats_secure: { Args: never; Returns: Json }
+      control_room_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      control_room_stats_secure: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       control_room_uploads: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           full_name: string
@@ -1454,14 +1492,14 @@ export type Database = {
         }
         Returns: boolean
       }
-      impact_stats: { Args: never; Returns: Json }
+      impact_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       is_participant: {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean
       }
       join_community: { Args: { _conversation_id: string }; Returns: string }
       member_achievements: { Args: { _user_id: string }; Returns: Json }
-      my_unread_count: { Args: never; Returns: number }
+      my_unread_count: { Args: Record<PropertyKey, never>; Returns: number }
       start_direct_chat: {
         Args: { _other_id: string; _title?: string }
         Returns: string
