@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Camera, CameraOff, CheckCircle2, Clock3, GraduationCap, LogIn, LogOut, ShieldCheck, Users, AlertCircle, X } from "lucide-react";
+import { ArrowLeft, Camera, CameraOff, CheckCircle2, Clock3, GraduationCap, LogIn, LogOut, ShieldCheck, Users, AlertCircle, Wifi, WifiOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
@@ -25,6 +25,7 @@ function AttendancePage() {
   const [busy, setBusy] = useState(false);
   const [active, setActive] = useState(false);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
+  const [isOnline, setIsOnline] = useState<boolean | null>(null);
   const [photo, setPhoto] = useState<AttendanceEntry | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -34,10 +35,19 @@ function AttendancePage() {
 
   useEffect(() => {
     mounted.current = true;
+    const updateConnection = () => setIsOnline(navigator.onLine);
+    updateConnection();
+    window.addEventListener("online", updateConnection);
+    window.addEventListener("offline", updateConnection);
     try { setEntries(parseAttendance(localStorage.getItem(ATTENDANCE_KEY))); }
-    catch { setNotice({ error: true, text: "Saved attendance could not be read. New records cannot be saved until device storage is available." }); return () => { mounted.current = false; }; }
+    catch { setNotice({ error: true, text: "Saved attendance could not be read. New records cannot be saved until device storage is available." }); return () => { mounted.current = false; window.removeEventListener("online", updateConnection); window.removeEventListener("offline", updateConnection); }; }
     setLoaded(true);
-    return () => { mounted.current = false; stream.current?.getTracks().forEach(t => t.stop()); };
+    return () => {
+      mounted.current = false;
+      window.removeEventListener("online", updateConnection);
+      window.removeEventListener("offline", updateConnection);
+      stream.current?.getTracks().forEach(t => t.stop());
+    };
   }, []);
 
   function stopCamera() {
@@ -79,12 +89,12 @@ function AttendancePage() {
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Could not capture a photo. Please try again.");
       context.drawImage(element, 0, 0, canvas.width, canvas.height);
-      const entry: AttendanceEntry = { id: crypto.randomUUID(), name: person.name, role, action, timestamp: new Date().toISOString(), photo: canvas.toDataURL("image/jpeg", 0.65) };
+      const entry: AttendanceEntry = { id: crypto.randomUUID(), name: person.name, role, action, timestamp: new Date().toISOString(), photo: canvas.toDataURL("image/jpeg", 0.65), syncState: "queued" };
       const next = [entry, ...entries];
       try { localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(next)); }
       catch { throw new Error("Attendance was not saved. Device storage is full or blocked; free some space and try again."); }
       setEntries(next);
-      setNotice({ error: false, text: `${person.name} clocked ${action === "In" ? "in" : "out"} successfully. Photo and attendance saved on this device.` });
+      setNotice({ error: false, text: `${person.name} clocked ${action === "In" ? "in" : "out"} successfully. Attendance and photo are saved on this device and queued for sync.` });
     } catch (error) {
       if (!mounted.current) return;
       stopCamera();
@@ -94,10 +104,15 @@ function AttendancePage() {
     } finally { lock.current = false; if (mounted.current) setBusy(false); }
   }
 
+  const queuedCount = entries.filter(entry => entry.syncState === "queued").length;
+
   return <div className="attendance-theme min-h-screen bg-background">
     <header className="border-b border-border bg-card"><div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-5">
       <Link to="/smartstart" className="inline-flex items-center gap-2 text-sm text-primary"><ArrowLeft className="size-4" /> SmartStart</Link>
-      <span className="flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-4" /> Device-only records</span>
+      <span role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-muted-foreground">
+        {isOnline === false ? <WifiOff className="size-4" /> : isOnline === true ? <Wifi className="size-4" /> : <ShieldCheck className="size-4" />}
+        {isOnline === null ? "Checking connection" : isOnline ? `Online · ${queuedCount} queued` : `Offline · ${queuedCount} queued`}
+      </span>
     </div></header>
     <main className="mx-auto max-w-5xl px-5 py-8">
       <div className="mb-7 flex items-center gap-4"><div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground"><Users className="size-6" /></div><div><h1 className="font-sans text-3xl font-bold">ECD Attendance</h1><p className="mt-1 text-sm text-muted-foreground">SmartStart · Daily register</p></div></div>
@@ -122,8 +137,9 @@ function AttendancePage() {
           <div className="flex justify-end px-4 py-3"><Button variant="outline" disabled={busy || !loaded} onClick={active ? stopCamera : () => void useCamera()}>{active ? <CameraOff /> : <Camera />}{active ? "Stop camera" : "Enable camera"}</Button></div>
         </section>
       </div>
-      <section className="mt-10 border-t border-border pt-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="font-sans text-xl font-semibold">Attendance log</h2><span className="text-sm text-muted-foreground">{entries.length} records</span></div>
-        <div className="overflow-x-auto rounded-lg border border-border bg-card"><table className="w-full min-w-[620px] text-left text-sm"><thead className="bg-muted text-muted-foreground"><tr>{["Name", "Role", "Timestamp", "Action", "Photo"].map(h => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead><tbody>{entries.map(e => <tr key={e.id} className="border-t border-border"><td className="px-4 py-3 font-medium">{e.name}</td><td className="px-4 py-3">{e.role}</td><td className="px-4 py-3">{new Date(e.timestamp).toLocaleString()}</td><td className="px-4 py-3"><span className={`rounded px-2 py-1 text-xs font-medium ${e.action === "In" ? "bg-accent text-primary" : "bg-secondary text-secondary-foreground"}`}>{e.action}</span></td><td className="px-4 py-2"><Button variant="ghost" className="h-12 w-16 p-0" aria-label={`View photo of ${e.name} clocked ${e.action.toLowerCase()}`} onClick={() => setPhoto(e)}><img src={e.photo} alt={`${e.name} attendance snapshot`} className="h-12 w-16 rounded object-cover" /></Button></td></tr>)}{!entries.length && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No attendance recorded yet.</td></tr>}</tbody></table></div>
+      <section className="mt-10 border-t border-border pt-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="font-sans text-xl font-semibold">Attendance log</h2><span className="text-sm text-muted-foreground">{entries.length} records · {queuedCount} queued</span></div>
+        <div className="overflow-x-auto rounded-lg border border-border bg-card"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-muted text-muted-foreground"><tr>{["Name", "Role", "Timestamp", "Action", "Sync", "Photo"].map(h => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead><tbody>{entries.map(e => <tr key={e.id} className="border-t border-border"><td className="px-4 py-3 font-medium">{e.name}</td><td className="px-4 py-3">{e.role}</td><td className="px-4 py-3">{new Date(e.timestamp).toLocaleString()}</td><td className="px-4 py-3"><span className={`rounded px-2 py-1 text-xs font-medium ${e.action === "In" ? "bg-accent text-primary" : "bg-secondary text-secondary-foreground"}`}>{e.action}</span></td><td className="px-4 py-3 text-xs text-muted-foreground">{e.syncState === "synced" ? "Synced" : "Queued"}</td><td className="px-4 py-2"><Button variant="ghost" className="h-12 w-16 p-0" aria-label={`View photo of ${e.name} clocked ${e.action.toLowerCase()}`} onClick={() => setPhoto(e)}><img src={e.photo} alt={`${e.name} attendance snapshot`} className="h-12 w-16 rounded object-cover" /></Button></td></tr>)}{!entries.length && <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No attendance recorded yet.</td></tr>}</tbody></table></div>
       </section>
     </main>
     {photo && <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-5" onClick={() => setPhoto(null)}><section role="dialog" aria-modal="true" aria-label="Attendance photo" className="w-full max-w-md rounded-lg bg-card p-4" onClick={e => e.stopPropagation()} onKeyDown={e => { if (e.key === "Escape") setPhoto(null); }}><div className="mb-3 flex items-center justify-between gap-2"><h2 className="font-sans font-semibold">{photo.name} · {photo.action}</h2><Button autoFocus size="icon" variant="ghost" aria-label="Close photo" onClick={() => setPhoto(null)}><X /></Button></div><img src={photo.photo} alt={`${photo.name} attendance snapshot`} className="w-full rounded" /><p className="mt-3 text-xs text-muted-foreground">{new Date(photo.timestamp).toLocaleString()}</p></section></div>}
